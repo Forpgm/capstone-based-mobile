@@ -20,18 +20,27 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="(home)"
         options={{
-          title: "Home",
+          title: "Landmall",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={28} name="house.fill" color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="(auth)"
+        name="(chats)"
         options={{
-          title: "Profile",
+          title: "Tin nhắn",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={28} name="message.badge.fill" color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="(profile)"
+        options={{
+          title: "Tôi",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={28} name="person.fill" color={color} />
           ),

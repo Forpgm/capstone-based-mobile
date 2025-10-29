@@ -1,70 +1,44 @@
-const { hairlineWidth, platformSelect } = require("nativewind/theme");
-
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  // NOTE: Update this to include the paths to all files that contain Nativewind classes.
   content: [
     "./App.tsx",
     "./components/**/*.{js,jsx,ts,tsx}",
     "./app/**/*.{js,jsx,ts,tsx}",
+    "./features/**/*.{js,jsx,ts,tsx}",
   ],
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
       colors: {
-        border: withOpacity("border"),
-        input: withOpacity("input"),
-        ring: withOpacity("ring"),
-        background: withOpacity("background"),
-        foreground: withOpacity("foreground"),
-        primary: {
-          DEFAULT: withOpacity("primary"),
-          foreground: withOpacity("primary-foreground"),
-        },
-        secondary: {
-          DEFAULT: withOpacity("secondary"),
-          foreground: withOpacity("secondary-foreground"),
-        },
-        destructive: {
-          DEFAULT: withOpacity("destructive"),
-          foreground: withOpacity("destructive-foreground"),
-        },
-        muted: {
-          DEFAULT: withOpacity("muted"),
-          foreground: withOpacity("muted-foreground"),
-        },
-        accent: {
-          DEFAULT: withOpacity("accent"),
-          foreground: withOpacity("accent-foreground"),
-        },
-        popover: {
-          DEFAULT: withOpacity("popover"),
-          foreground: withOpacity("popover-foreground"),
-        },
-        card: {
-          DEFAULT: withOpacity("card"),
-          foreground: withOpacity("card-foreground"),
-        },
-      },
-      borderWidth: {
-        hairline: hairlineWidth(),
+        background: "rgb(255, 255, 255)",
+        foreground: "rgb(61, 42, 24)",
+        card: "rgb(252, 252, 252)",
+        "card-foreground": "rgb(23, 23, 23)",
+        popover: "rgb(252, 252, 252)",
+        "popover-foreground": "rgb(82, 82, 82)",
+        primary: "rgb(95, 139, 76)",
+        "primary-foreground": "rgb(255, 255, 255)",
+        secondary: "rgb(148, 80, 52)",
+        "secondary-foreground": "rgb(255, 255, 255)",
+        muted: "rgb(255, 231, 199)",
+        "muted-foreground": "rgb(107, 91, 80)",
+        accent: "rgb(255, 221, 171)",
+        "accent-foreground": "rgb(61, 42, 24)",
+        destructive: "rgb(255, 221, 171)",
+        "destructive-foreground": "rgb(61, 42, 24)",
+        border: "rgb(229, 231, 235)",
+        input: "rgb(229, 231, 235)",
+        ring: "rgb(95, 139, 76)",
+        sidebar: "rgb(252, 252, 252)",
+        "sidebar-foreground": "rgb(112, 112, 112)",
+        "sidebar-primary": "rgb(114, 227, 173)",
+        "sidebar-primary-foreground": "rgb(30, 39, 35)",
+        "sidebar-accent": "rgb(237, 237, 237)",
+        "sidebar-accent-foreground": "rgb(32, 32, 32)",
+        "sidebar-border": "rgb(223, 223, 223)",
+        "sidebar-ring": "rgb(114, 227, 173)",
       },
     },
   },
   plugins: [],
 };
-
-function withOpacity(variableName) {
-  return ({ opacityValue }) => {
-    if (opacityValue !== undefined) {
-      return platformSelect({
-        ios: `rgb(var(--${variableName}) / ${opacityValue})`,
-        android: `rgb(var(--android-${variableName}) / ${opacityValue})`,
-      });
-    }
-    return platformSelect({
-      ios: `rgb(var(--${variableName}))`,
-      android: `rgb(var(--android-${variableName}))`,
-    });
-  };
-}

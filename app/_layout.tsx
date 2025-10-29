@@ -3,13 +3,12 @@ import {
   useInitialAndroidBarSync,
 } from "@/hooks/useColorScheme";
 import "@/index.css";
-import { NAV_THEME } from "@/theme";
-import { ThemeProvider as NavThemeProvider } from "@react-navigation/native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { PaperProvider } from "react-native-paper";
 import "react-native-reanimated";
-import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export default function RootLayout() {
   useInitialAndroidBarSync();
@@ -24,18 +23,22 @@ export default function RootLayout() {
   }
 
   return (
-    <NavThemeProvider value={NAV_THEME[colorScheme]}>
-      <SafeAreaProvider>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="login" options={{ headerShown: false }} />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar
-          key={`root-status-bar-${isDarkColorScheme ? "light" : "dark"}`}
-          style={isDarkColorScheme ? "light" : "dark"}
-        />
-      </SafeAreaProvider>
-    </NavThemeProvider>
+    <PaperProvider
+      settings={{
+        icon: (props) => <MaterialCommunityIcons {...props} />,
+      }}
+    >
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="(guest)" options={{ headerShown: false }} />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+      <StatusBar
+        key={`root-status-bar-${isDarkColorScheme ? "light" : "dark"}`}
+        style={isDarkColorScheme ? "light" : "dark"}
+      />
+    </PaperProvider>
   );
 }
