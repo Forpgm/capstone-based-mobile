@@ -1,68 +1,66 @@
+import searchApi from "@/apis/search/search.api";
+import { PublicSearchProps } from "@/types/publicSearch.types";
+import { isAxiosBadRequestError } from "@/utils/error";
 import { Feather } from "@expo/vector-icons";
 import { useRoute } from "@react-navigation/native";
-import React, { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import React, { useEffect, useState } from "react";
 import {
   FlatList,
   Image,
   SafeAreaView,
   Text,
   TextInput,
+  ToastAndroid,
   TouchableOpacity,
   View,
 } from "react-native";
 
-const MOCK_BOOTHS = [
-  {
-    id: "1",
-    name: "Booth Vinamilk",
-    category: "Sữa",
-    location: "Tầng 1",
-    image:
-      "https://i.pinimg.com/736x/7c/b4/d1/7cb4d17568d20aec97845bba5f43637a.jpg",
-  },
-  {
-    id: "2",
-    name: "Booth Merries",
-    category: "Bỉm",
-    location: "Tầng 2",
-    image:
-      "https://i.pinimg.com/736x/7c/b4/d1/7cb4d17568d20aec97845bba5f43637a.jpg",
-  },
-  {
-    id: "3",
-    name: "Booth Ensure",
-    category: "Sữa",
-    location: "Tầng 1",
-    image:
-      "https://i.pinimg.com/736x/7c/b4/d1/7cb4d17568d20aec97845bba5f43637a.jpg",
-  },
-  {
-    id: "4",
-    name: "Booth Huggies",
-    category: "Bỉm",
-    location: "Tầng 3",
-    image:
-      "https://i.pinimg.com/736x/7c/b4/d1/7cb4d17568d20aec97845bba5f43637a.jpg",
-  },
-];
-
 export default function SearchResult() {
   const route = useRoute<any>();
   const query = route.params?.query || "";
-
+  const [searchResult, setSearchResult] = useState<PublicSearchProps[]>([]);
   const [searchText, setSearchText] = useState(query);
   const [showFilters, setShowFilters] = useState(true);
 
+  const publicSearchMutation = useMutation({
+    mutationFn: () => searchApi.publicSearch(searchText),
+  });
+
+  const handleSearch = () => {
+    publicSearchMutation.mutate(query, {
+      onSuccess: (data) => {
+        setSearchResult(data.data.results);
+      },
+      onError: (error) => {
+        if (isAxiosBadRequestError(error)) {
+          ToastAndroid.show(
+            "Yêu cầu tìm kiếm không hợp lệ. Vui lòng thử lại.",
+            ToastAndroid.LONG
+          );
+        }
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (query) {
+      handleSearch();
+    }
+  }, [query]);
+
   return (
     <SafeAreaView className="flex-1 bg-background p-4 mt-10">
-      {/* Search input & filter icon */}
       <View className="flex-row items-center mb-3">
         <TextInput
           className="flex-1 border border-gray-300 rounded-xl p-3 text-foreground bg-card"
-          placeholder="Tìm booth..."
+          placeholder="Tìm kiếm"
           placeholderTextColor="gray"
           value={searchText}
           onChangeText={setSearchText}
+          onSubmitEditing={() => {
+            handleSearch();
+          }}
           returnKeyType="search"
         />
         <TouchableOpacity
@@ -72,11 +70,11 @@ export default function SearchResult() {
           <Feather name="filter" size={24} color="white" />
         </TouchableOpacity>
       </View>
-      {/* Filters */}
+
       {/* Search results */}
       <FlatList
-        data={MOCK_BOOTHS}
-        keyExtractor={(item) => item.id}
+        data={searchResult}
+        keyExtractor={(item) => item.mall_id}
         numColumns={2}
         columnWrapperStyle={{ justifyContent: "space-between" }}
         className="mt-4"
@@ -86,16 +84,16 @@ export default function SearchResult() {
             onPress={() => {}}
           >
             <Image
-              source={{ uri: item.image }}
+              source={{ uri: "https://via.placeholder.com/150" }}
               className="w-full h-24 rounded-xl mb-2 bg-gray-200"
               blurRadius={3}
               resizeMode="cover"
             />
-            <Text className="font-bold text-foreground">{item.name}</Text>
-            <Text className="text-muted-foreground mt-1">{item.category}</Text>
-            <Text className="text-secondary-foreground mt-0.5 italic">
-              {item.location}
+            <Text className="font-bold text-foreground">{item.mall_name}</Text>
+            <Text className="text-muted-foreground mt-1">
+              {item.mall_type} • {item.number_of_floors} tầng
             </Text>
+            <Text className=" mt-0.5">{item.total_floor_area_m2} m²</Text>
           </TouchableOpacity>
         )}
         ListEmptyComponent={

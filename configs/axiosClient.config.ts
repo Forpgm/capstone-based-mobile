@@ -1,9 +1,18 @@
 import axios, { type AxiosInstance } from "axios";
 class AxiosClient {
-  instance: AxiosInstance;
+  public apiClient: AxiosInstance;
+  public aiClient: AxiosInstance;
+
   constructor() {
-    this.instance = axios.create({
+    this.apiClient = axios.create({
       baseURL: process.env.EXPO_PUBLIC_API_URL,
+      timeout: 10000,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    this.aiClient = axios.create({
+      baseURL: process.env.EXPO_PUBLIC_AI_URL,
       timeout: 10000,
       headers: {
         "Content-Type": "application/json",
@@ -11,5 +20,6 @@ class AxiosClient {
     });
   }
 }
-const axiosClient = new AxiosClient().instance;
-export default axiosClient;
+const aiClient = new AxiosClient().aiClient;
+const axiosClient = new AxiosClient().apiClient;
+export { aiClient, axiosClient };
