@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import * as Application from "expo-application";
+import * as Device from "expo-device";
 import { useRouter } from "expo-router";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -20,7 +22,7 @@ export default function SignUpScreen() {
 
   const onSubmit = (data: LoginType) => {
     console.log(" Form data:", data);
-    // console.log(Device.brand, Device.osVersion);
+    console.log(Device.brand, Device.osVersion, Application.applicationId);
   };
   const isFormValid = Boolean(watch("email") && watch("password"));
 

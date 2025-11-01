@@ -9,16 +9,16 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { PaperProvider } from "react-native-paper";
-// import {
-//   configureReanimatedLogger,
-//   ReanimatedLogLevel,
-// } from "react-native-reanimated";
+import {
+  configureReanimatedLogger,
+  ReanimatedLogLevel,
+} from "react-native-reanimated";
 
-// // This is the default configuration
-// configureReanimatedLogger({
-//   level: ReanimatedLogLevel.warn,
-//   strict: true, // Reanimated runs in strict mode by default
-// });
+// This is the default configuration
+configureReanimatedLogger({
+  level: ReanimatedLogLevel.warn,
+  strict: true, // Reanimated runs in strict mode by default
+});
 
 const queryClient = new QueryClient({
   defaultOptions: {
