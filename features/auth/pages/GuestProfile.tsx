@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import DeviceInfo from "react-native-device-info";
 import { loginSchema, LoginType } from "../schemas/login.schema";
 
 export default function SignUpScreen() {
@@ -22,7 +23,14 @@ export default function SignUpScreen() {
 
   const onSubmit = (data: LoginType) => {
     console.log(" Form data:", data);
-    console.log(Device.brand, Device.osVersion, Application.applicationId);
+    console.log(
+      Device.brand,
+      Device.osVersion,
+      Application.applicationId,
+      Application.applicationName,
+      Application.getAndroidId,
+      DeviceInfo.getUniqueId()
+    );
   };
   const isFormValid = Boolean(watch("email") && watch("password"));
 
