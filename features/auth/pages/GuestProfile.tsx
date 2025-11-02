@@ -1,21 +1,17 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-
 import authApi from "@/apis/auth.api";
+import { useNotificationStore } from "@/store/notification.store";
 import { LoginRequest } from "@/types/auth.types";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import * as Application from "expo-application";
 import * as Device from "expo-device";
-import * as Notifications from "expo-notifications";
-import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { loginSchema, LoginType } from "../schemas/login.schema";
 
 export default function SignUpScreen() {
-  const router = useRouter();
-  const [fcmToken, setFcmToken] = useState<string | null>();
-
+  const { fcmToken } = useNotificationStore();
   const {
     control,
     handleSubmit,
@@ -26,50 +22,6 @@ export default function SignUpScreen() {
     defaultValues: { email: "", password: "" },
   });
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const { status: existingStatus } =
-          await Notifications.getPermissionsAsync();
-        let finalStatus = existingStatus;
-        if (existingStatus !== "granted") {
-          const { status } = await Notifications.requestPermissionsAsync();
-          finalStatus = status;
-        }
-
-        if (finalStatus !== "granted") {
-          console.log("Notification permission not granted");
-          return;
-        }
-
-        const token = await Notifications.getDevicePushTokenAsync();
-        console.log("FCM Token:", token.data);
-        setFcmToken(token.data);
-      } catch (error) {
-        console.log("Error getting FCM token:", error);
-      }
-    })();
-  }, []);
-
-  async function getFcmToken() {
-    const { status: existingStatus } =
-      await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
-    if (existingStatus !== "granted") {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
-    if (finalStatus !== "granted") {
-      alert("Failed to get push token for push notification!");
-      console.log("failed to get token for noti");
-      return;
-    }
-
-    const token = await Notifications.getDevicePushTokenAsync();
-    console.log("FCM Token:", token.data);
-
-    return token.data;
-  }
   const loginMutation = useMutation({
     mutationFn: (body: LoginRequest) => authApi.login(body),
   });
@@ -84,22 +36,29 @@ export default function SignUpScreen() {
       Application.applicationName,
       deviceId
     );
-    const fcmToken = await getFcmToken();
-    console.log("fcmToken: ", fcmToken);
+
+    console.log("Expo Push Token: ", fcmToken);
+
     const body = {
       ...data,
       device: {
         brand: Device.brand ?? "unknown",
         uniqueId: deviceId,
-        fcmToken,
+        fcmToken: fcmToken,
         osVersion: String(Device.osVersion ?? "unknown"),
       },
     };
+
     loginMutation.mutate(body, {
-      onSuccess: (data) => {},
-      onError: (error) => {},
+      onSuccess: (data) => {
+        console.log("Login success:", data);
+      },
+      onError: (error) => {
+        console.error("Login error:", error);
+      },
     });
   };
+
   const isFormValid = Boolean(watch("email") && watch("password"));
 
   return (
@@ -167,10 +126,10 @@ export default function SignUpScreen() {
               )}
             </View>
 
-            {/* Login Button (Bold Indigo) */}
+            {/* Login Button */}
             <TouchableOpacity
               disabled={isSubmitting || !isFormValid}
-              className={`py-4 rounded-xl items-center  transition duration-150 ${
+              className={`py-4 rounded-xl items-center transition duration-150 ${
                 isFormValid ? "bg-secondary" : "bg-foreground"
               }`}
               onPress={handleSubmit(onSubmit)}

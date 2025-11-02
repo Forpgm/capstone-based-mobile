@@ -3,11 +3,13 @@ import {
   useInitialAndroidBarSync,
 } from "@/hooks/useColorScheme";
 import "@/index.css";
+import { useNotificationStore } from "@/store/notification.store";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 import { PaperProvider } from "react-native-paper";
 import {
   configureReanimatedLogger,
@@ -34,6 +36,12 @@ export default function RootLayout() {
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
+  const { initNotifications, cleanup } = useNotificationStore();
+
+  useEffect(() => {
+    initNotifications();
+    return () => cleanup();
+  }, []);
 
   if (!loaded) {
     // Async font loading only occurs in development.
