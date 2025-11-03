@@ -1,6 +1,6 @@
 import { aiClient } from "@/configs/axiosClient.config";
-import { PublicSearchProps } from "@/types/publicSearch.types";
-import { SuccessPagingResponse } from "@/types/response.type";
+import { PublicSearchProps } from "@/features/auth/types/publicSearch.types";
+import { SuccessPagingResponse } from "@/features/auth/types/response.type";
 
 export const URL_PUBLIC_SEARCH = "pub/search/malls";
 

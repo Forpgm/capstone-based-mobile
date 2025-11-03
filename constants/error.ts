@@ -1,4 +1,3 @@
-// errorMapping.ts
 export const errorMessages: Record<string, string> = {
   // General Errors
   E_100_500_001: "Đã xảy ra lỗi không mong muốn.",

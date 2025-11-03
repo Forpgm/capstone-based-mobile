@@ -1,20 +1,28 @@
 import authApi from "@/apis/auth.api";
 import { errorMessages } from "@/constants/error";
+import { LoginRequest } from "@/features/auth/types/auth.types";
+import { ErrorResponse } from "@/features/auth/types/response.type";
 import { useNotificationStore } from "@/store/notification.store";
-import { LoginRequest } from "@/types/auth.types";
-import { ErrorResponse } from "@/types/response.type";
 import { isAxiosUnauthorizedError } from "@/utils/error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import * as Application from "expo-application";
 import * as Device from "expo-device";
+import { useRouter } from "expo-router";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import {
+  SafeAreaView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { loginSchema, LoginType } from "../schemas/login.schema";
 
 export default function SignUpScreen() {
   const { fcmToken } = useNotificationStore();
+  const router = useRouter();
   const {
     control,
     handleSubmit,
@@ -74,7 +82,7 @@ export default function SignUpScreen() {
   const isFormValid = Boolean(watch("email") && watch("password"));
 
   return (
-    <View className="flex-1 bg-indigo-50">
+    <SafeAreaView className="flex-1 mt-10">
       <View className="absolute top-0 left-0 right-0 h-[150px] bg-primary rounded-b-[40px] z-0 shadow-lg"></View>
 
       <View className="px-6 pt-16 pb-10 flex-1">
@@ -155,9 +163,11 @@ export default function SignUpScreen() {
           {/* Register Link */}
           <View className="flex-row justify-center items-center mt-8">
             <Text className="text-sm mr-1 text-gray-700">
-              Chưa có tài khoản?
+              Bạn là Brand chưa có tài khoản?
             </Text>
-            <TouchableOpacity onPress={() => {}}>
+            <TouchableOpacity
+              onPress={() => router.navigate("/(auth)/register")}
+            >
               <Text className="text-sm font-extrabold text-secondary underline">
                 Đăng kí ngay
               </Text>
@@ -165,6 +175,6 @@ export default function SignUpScreen() {
           </View>
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }

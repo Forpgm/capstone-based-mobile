@@ -20,3 +20,20 @@ export type LoginResponse = SuccessResponse<{
     osVersion: string;
   };
 }>;
+
+export interface RegisterBrandRequest {
+  legalRepresentative: {
+    fullName: string;
+    phone: string;
+    email: string;
+  };
+  password: string;
+}
+export type RegisterBrandResponse = SuccessResponse<{
+  data: {
+    userId: string;
+    onboardingId: string;
+    token: string;
+    currentStep: string;
+  };
+}>;

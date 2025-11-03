@@ -1,5 +1,5 @@
 import searchApi from "@/apis/search.api";
-import { PublicSearchProps } from "@/types/publicSearch.types";
+import { PublicSearchProps } from "@/features/auth/types/publicSearch.types";
 import { isAxiosBadRequestError } from "@/utils/error";
 import { Feather } from "@expo/vector-icons";
 import { useRoute } from "@react-navigation/native";

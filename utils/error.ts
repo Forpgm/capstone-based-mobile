@@ -47,3 +47,15 @@ export function formatNumberToSocialStyle(value: number) {
     .replace(".", ",")
     .toLowerCase();
 }
+
+export function isAxiosConflictError<ConflictError>(
+  error: unknown
+): error is AxiosError<ConflictError> {
+  return (
+    isAxiosError(error) && error.response?.status === HttpStatusCode.Conflict
+  );
+}
+export type Detail = {
+  field: string;
+  message: string;
+};
