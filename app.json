@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.mycompany.myapp"
+      "bundleIdentifier": "com.myname.myapp"
     },
     "android": {
       "package": "com.myname.myapp",
