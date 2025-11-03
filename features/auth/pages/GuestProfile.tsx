@@ -1,6 +1,9 @@
 import authApi from "@/apis/auth.api";
+import { errorMessages } from "@/constants/error";
 import { useNotificationStore } from "@/store/notification.store";
 import { LoginRequest } from "@/types/auth.types";
+import { ErrorResponse } from "@/types/response.type";
+import { isAxiosUnauthorizedError } from "@/utils/error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import * as Application from "expo-application";
@@ -16,6 +19,7 @@ export default function SignUpScreen() {
     control,
     handleSubmit,
     watch,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginType>({
     resolver: zodResolver(loginSchema),
@@ -27,34 +31,42 @@ export default function SignUpScreen() {
   });
 
   const onSubmit = async (data: LoginType) => {
-    const deviceId = Application.getAndroidId();
-
-    console.log(
-      Device.brand,
-      Device.osVersion,
-      Application.applicationId,
-      Application.applicationName,
-      deviceId
-    );
-
-    console.log("Expo Push Token: ", fcmToken);
-
     const body = {
       ...data,
       device: {
         brand: Device.brand ?? "unknown",
-        uniqueId: deviceId,
+        uniqueId: Application.getAndroidId(),
         fcmToken: fcmToken,
         osVersion: String(Device.osVersion ?? "unknown"),
       },
     };
-
     loginMutation.mutate(body, {
       onSuccess: (data) => {
         console.log("Login success:", data);
       },
       onError: (error) => {
-        console.error("Login error:", error);
+        if (
+          isAxiosUnauthorizedError<
+            ErrorResponse<{ code: string; message: string }>
+          >(error)
+        ) {
+          const code = error.response?.data.error?.code as string;
+          const msg = errorMessages[code];
+          const formError = error.response?.data.error;
+          if (formError) {
+            const formError: Partial<LoginType> = {
+              email: msg,
+              password: msg,
+            };
+
+            Object.keys(formError).forEach((key) => {
+              setError("email", {
+                type: "Server",
+                message: formError[key as keyof LoginType],
+              });
+            });
+          }
+        }
       },
     });
   };

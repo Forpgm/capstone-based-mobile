@@ -49,7 +49,6 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
 
       if (Platform.OS === "android" && Device.isDevice) {
         const token = await Notifications.getExpoPushTokenAsync();
-        console.log("token: ", token);
         set({ fcmToken: token.data });
       }
 
