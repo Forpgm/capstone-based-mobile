@@ -2,8 +2,8 @@ import searchApi from "@/apis/search.api";
 import { PublicSearchProps } from "@/features/auth/types/publicSearch.types";
 import { isAxiosBadRequestError } from "@/utils/error";
 import { Feather } from "@expo/vector-icons";
-import { useRoute } from "@react-navigation/native";
 import { useMutation } from "@tanstack/react-query";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
   FlatList,
@@ -17,8 +17,8 @@ import {
 } from "react-native";
 
 export default function SearchResult() {
-  const route = useRoute<any>();
-  const query = route.params?.query || "";
+  const router = useRouter();
+  const { query } = useLocalSearchParams<{ query: string }>();
   const [searchResult, setSearchResult] = useState<PublicSearchProps[]>([]);
   const [searchText, setSearchText] = useState(query);
   const [showFilters, setShowFilters] = useState(true);

@@ -11,14 +11,12 @@ export interface LoginRequest {
   };
 }
 export type LoginResponse = SuccessResponse<{
-  email: string;
-  password: string;
-  device: {
-    brand: string;
-    uniqueId: string;
-    fcmToken: string;
-    osVersion: string;
-  };
+  accessToken: string;
+  expiresIn: number;
+  deviceId: string;
+  deviceTokenId: string;
+  requiresOtp: boolean;
+  onboardingStatus: string;
 }>;
 
 export interface RegisterBrandRequest {

@@ -1,14 +1,16 @@
 import authApi from "@/apis/auth.api";
+import userApi from "@/apis/user.api";
 import { errorMessages } from "@/constants/error";
 import { LoginRequest } from "@/features/auth/types/auth.types";
 import { ErrorResponse } from "@/features/auth/types/response.type";
 import { useNotificationStore } from "@/store/notification.store";
+import { saveAccessToken, saveProfile } from "@/utils/auth";
 import { isAxiosUnauthorizedError } from "@/utils/error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import * as Application from "expo-application";
 import * as Device from "expo-device";
-import { useRouter } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -23,6 +25,8 @@ import { loginSchema, LoginType } from "../schemas/login.schema";
 export default function SignUpScreen() {
   const { fcmToken } = useNotificationStore();
   const router = useRouter();
+  const navigation = useNavigation();
+
   const {
     control,
     handleSubmit,
@@ -49,8 +53,22 @@ export default function SignUpScreen() {
       },
     };
     loginMutation.mutate(body, {
-      onSuccess: (data) => {
-        console.log("Login success:", data);
+      onSuccess: async (data) => {
+        saveAccessToken(data.data.data.accessToken);
+
+        const meRes = await userApi.getMe();
+        const userInfo = meRes.data.data;
+
+        await saveProfile(userInfo);
+        if (userInfo.role === "BRAND_OWNER") {
+          console.log("nav brand");
+          router.push({
+            pathname: "/(tabs)/(home)",
+            params: { onaboardingStatus: data.data.data.onboardingStatus },
+          });
+        } else {
+          console.log("nav mall");
+        }
       },
       onError: (error) => {
         if (

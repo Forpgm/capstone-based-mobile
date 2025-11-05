@@ -1,4 +1,4 @@
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
   FlatList,
@@ -26,12 +26,17 @@ const SEARCH_KEYS = [
 ];
 
 export default function SearchScreen() {
-  const navigation = useNavigation<any>();
+  const router = useRouter();
   const [searchText, setSearchText] = useState<string>("");
 
   const handleSelectKey = (key: string) => {
     setSearchText(key);
-    navigation.navigate("search-result", { query: key });
+    router.push({
+      pathname: "/search-result",
+      params: {
+        query: key,
+      },
+    });
   };
 
   return (
@@ -45,7 +50,9 @@ export default function SearchScreen() {
         onChangeText={setSearchText}
         returnKeyType="search"
         onSubmitEditing={() => {
-          navigation.navigate("search-result", { query: searchText });
+          router.navigate({
+            pathname: "/search-result",
+          });
         }}
       />
 
